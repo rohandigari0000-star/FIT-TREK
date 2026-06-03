@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>FIT-TREK</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background: #f0f8f0;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+        }
+        h1 { 
+            color: #2e7d32; 
+            text-align: center; 
+            font-size: 32px;
+            margin-bottom: 5px;
+        }
+        .subtitle {
+            text-align: center;
+            color: #777;
+            margin-bottom: 20px;
+        }
+        .food-card {
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+        .food-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .food-header input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        .food-name {
+            font-size: 18px;
+            font-weight: bold;
+            flex: 1;
+        }
+        .food-cal-info {
+            color: #888;
+            font-size: 13px;
+        }
+
+        /* Portion buttons */
+        .portion-section {
+            display: none;
+            margin-top: 10px;
+        }
+        .portion-section.show { display: block; }
+        
+        .portion-label {
+            font-size: 13px;
+            color: #555;
+            margin-bottom: 8px;
+        }
+        .portion-btns {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .portion-btn {
+            padding: 8px 16px;
+            border: 2px solid #ddd;
+            border-radius: 20px;
+            background: white;
+            cursor: pointer;
+            font-size: 13px;
+            transition: 0.2s;
+        }
+        .portion-btn:hover { border-color: #2e7d32; }
+        .portion-btn.active {
+            background: #2e7d32;
+            color: white;
+            border-color: #2e7d32;
+        }
+
+        /* Counter for roti */
+        .counter {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .counter-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 2px solid #2e7d32;
+            background: white;
+            color: #2e7d32;
+            font-size: 20px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .counter-num {
+            font-size: 20px;
+            font-weight: bold;
+            min-width: 30px;
+            text-align: center;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 15px;
+            background: #2e7d32;
+            color: white;
+            font-size: 18px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        #result {
+            display: none;
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+        #result h2 {
+            color: #2e7d32;
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        .total-cal {
+            font-size: 36px;
+            font-weight: bold;
+            color: #2e7d32;
+            text-align: center;
+            margin: 10px 0;
+        }
+        .nutrient-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+            font-size: 15px;
+        }
+        .selected-foods {
+            margin-top: 15px;
+            font-size: 13px;
+            color: #666;
+            text-align: center;
+        }
+        .reset-btn {
+            width: 100%;
+            padding: 12px;
+            background: #ff5722;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            margin-top: 15px;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🥗 FIT-TREK</h1>
+<p class="subtitle">Apni plate select karo aur calories jaano!</p>
+
+<!-- CHICKEN -->
+<div class="food-card">
+    <div class="food-header">
+        <input type="checkbox" onchange="toggleFood(this, 'chicken')">
+        <span class="food-name">🍗 Chicken</span>
+        <span class="food-cal-info">239 kcal / 100g</span>
+    </div>
+    <div class="portion-section" id="portion-chicken">
+        <div class="portion-label">Kitna khaya?</div>
+        <div class="portion-btns">
+            <button class="portion-btn" onclick="setPortion('chicken', 100, this)">
+                🤏 Thoda<br><small>~100g</small>
+            </button>
+            <button class="portion-btn" onclick="setPortion('chicken', 200, this)">
+                🍽️ Normal<br><small>~200g</small>
+            </button>
+            <button class="portion-btn" onclick="setPortion('chicken', 300, this)">
+                😋 Zyada<br><small>~300g</small>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- RICE -->
+<div class="food-card">
+    <div class="food-header">
+        <input type="checkbox" onchange="toggleFood(this, 'rice')">
+        <span class="food-name">🍚 Chawal</span>
+        <span class="food-cal-info">130 kcal / 100g</span>
+    </div>
+    <div class="portion-section" id="portion-rice">
+        <div class="portion-label">Kitna khaya?</div>
+        <div class="portion-btns">
+            <button class="portion-btn" onclick="setPortion('rice', 100, this)">
+                🤏 Thoda<br><small>~1 katori</small>
+            </button>
+            <button class="portion-btn" onclick="setPortion('rice', 200, this)">
+                🍽️ Normal<br><small>~2 katori</small>
+            </button>
+            <button class="portion-btn" onclick="setPortion('rice', 300, this)">
+                😋 Zyada<br><small>~3 katori</small>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- ROTI -->
+<div class="food-card">
+    <div class="food-header">
+        <input type="checkbox" onchange="toggleFood(this, 'roti')">
+        <span class="food-name">🫓 Roti</span>
+        <span class="food-cal-info">120 kcal / roti</span>
+    </div>
+    <div class="portion-section" id="portion-roti">
+        <div class="portion-label">Kitni roti khai?</div>
+        <div class="counter">
+            <button class="counter-btn" onclick="changeRoti(-1)">−</button>
+            <span class="counter-num" id="roti-count">1</span>
+            <button class="counter-btn" onclick="changeRoti(1)">+</button>
+            <span style="color:#888; font-size:13px">roti</span>
+        </div>
+    </div>
+</div>
+
+<!-- DAL -->
+<div class="food-card">
+    <div class="food-header">
+        <input type="checkbox" onchange="toggleFood(this, 'dal')">
+        <span class="food-name">🫘 Dal</span>
+        <span class="food-cal-info">116 kcal / 100g</span>
+    </div>
+    <div class="portion-section" id="portion-dal">
+        <div class="portion-label">Kitni dal khai?</div>
+        <div class="portion-btns">
+            <button class="portion-btn" onclick="setPortion('dal', 100, this)">
+                🤏 Thodi<br><small>~1 katori</small>
+            </button>
+            <button class="portion-btn" onclick="setPortion('dal', 200, this)">
+                🍽️ Normal<br><small>~2 katori</small>
+            </button>
+            <button class="portion-btn" onclick="setPortion('dal', 300, this)">
+                😋 Zyada<br><small>~3 katori</small>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- EGG -->
+<div class="food-card">
+    <div class="food-header">
+        <input type="checkbox" onchange="toggleFood(this, 'egg')">
+        <span class="food-name">🥚 Egg</span>
+        <span class="food-cal-info">155 kcal / egg</span>
+    </div>
+    <div class="portion-section" id="portion-egg">
+        <div class="portion-label">Kitne eggs khaye?</div>
+        <div class="counter">
+            <button class="counter-btn" onclick="changeEgg(-1)">−</button>
+            <span class="counter-num" id="egg-count">1</span>
+            <button class="counter-btn" onclick="changeEgg(1)">+</button>
+            <span style="color:#888; font-size:13px">egg</span>
+        </div>
+    </div>
+</div>
+
+<!-- PANEER -->
+<div class="food-card">
+    <div class="food-header">
+        <input type="checkbox" onchange="toggleFood(this, 'paneer')">
+        <span class="food-name">🧀 Paneer</span>
+        <span class="food-cal-info">265 kcal / 100g</span>
+    </div>
+    <div class="portion-section" id="portion-paneer">
+        <div class="portion-label">Kitna paneer khaya?</div>
+        <div class="portion-btns">
+            <button class="portion-btn" onclick="setPortion('paneer', 50, this)">
+                🤏 Thoda<br><small>~50g</small>
+            </button>
+            <button class="portion-btn" onclick="setPortion('paneer', 100, this)">
+                🍽️ Normal<br><small>~100g</small>
+            </button>
+            <button class="portion-btn" onclick="setPortion('paneer', 150, this)">
+                😋 Zyada<br><small>~150g</small>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- APPLE -->
+<div class="food-card">
+    <div class="food-header">
+        <input type="checkbox" onchange="toggleFood(this, 'apple')">
+        <span class="food-name">🍎 Apple</span>
+        <span class="food-cal-info">52 kcal / 100g</span>
+    </div>
+    <div class="portion-section" id="portion-apple">
+        <div class="portion-label">Kitne apple khaye?</div>
+        <div class="counter">
+            <button class="counter-btn" onclick="changeApple(-1)">−</button>
+            <span class="counter-num" id="apple-count">1</span>
+            <button class="counter-btn" onclick="changeApple(1)">+</button>
+            <span style="color:#888; font-size:13px">apple (150g each)</span>
+        </div>
+    </div>
+</div>
+
+<!-- BANANA -->
+<div class="food-card">
+    <div class="food-header">
+        <input type="checkbox" onchange="toggleFood(this, 'banana')">
+        <span class="food-name">🍌 Banana</span>
+        <span class="food-cal-info">89 kcal / banana</span>
+    </div>
+    <div class="portion-section" id="portion-banana">
+        <div class="portion-label">Kitne banana khaye?</div>
+        <div class="counter">
+            <button class="counter-btn" onclick="changeBanana(-1)">−</button>
+            <span class="counter-num" id="banana-count">1</span>
+            <button class="counter-btn" onclick="changeBanana(1)">+</button>
+            <span style="color:#888; font-size:13px">banana</span>
+        </div>
+    </div>
+</div>
+
+<button class="calculate-btn" onclick="calculate()">
+    🔥 Calculate Calories
+</button>
+
+<div id="result">
+    <h2>📊 Tera Nutrition Summary</h2>
+    <div class="total-cal" id="totalCal"></div>
+    <div class="nutrient-row">
+        <span>💪 Protein</span>
+        <span id="totalProtein"></span>
+    </div>
+    <div class="nutrient-row">
+        <span>🌾 Carbs</span>
+        <span id="totalCarbs"></span>
+    </div>
+    <div class="nutrient-row">
+        <span>🧈 Fat</span>
+        <span id="totalFat"></span>
+    </div>
+    <div class="selected-foods" id="foodsList"></div>
+    <button class="reset-btn" onclick="resetAll()">🔄 Reset</button>
+</div>
+
+<script>
+const foodData = {
+    chicken: {calories:2.39, protein:0.27, carbs:0,    fat:0.14},
+    rice:    {calories:1.30, protein:0.027,carbs:0.28, fat:0.003},
+    roti:    {calories:120,  protein:3.5,  carbs:24,   fat:1.5},
+    dal:     {calories:1.16, protein:0.09, carbs:0.20, fat:0.004},
+    egg:     {calories:155,  protein:13,   carbs:1.1,  fat:11},
+    paneer:  {calories:2.65, protein:0.18, carbs:0.012,fat:0.20},
+    apple:   {calories:78,   protein:0.4,  carbs:21,   fat:0.2},
+    banana:  {calories:89,   protein:1.1,  carbs:23,   fat:0.3},
+};
+
+let selected = {};
+let portions = {
+    chicken:0, rice:0, dal:0, paneer:0,
+    roti:1, egg:1, apple:1, banana:1
+};
+
+function toggleFood(checkbox, food) {
+    const section = document.getElementById('portion-' + food);
+    if (checkbox.checked) {
+        selected[food] = true;
+        section.classList.add('show');
+    } else {
+        delete selected[food];
+        section.classList.remove('show');
+    }
+}
+
+function setPortion(food, grams, btn) {
+    portions[food] = grams;
+    // Remove active from siblings
+    btn.parentElement.querySelectorAll('.portion-btn')
+       .forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+}
+
+function changeRoti(n) {
+    portions.roti = Math.max(1, portions.roti + n);
+    document.getElementById('roti-count').textContent = portions.roti;
+}
+function changeEgg(n) {
+    portions.egg = Math.max(1, portions.egg + n);
+    document.getElementById('egg-count').textContent = portions.egg;
+}
+function changeApple(n) {
+    portions.apple = Math.max(1, portions.apple + n);
+    document.getElementById('apple-count').textContent = portions.apple;
+}
+function changeBanana(n) {
+    portions.banana = Math.max(1, portions.banana + n);
+    document.getElementById('banana-count').textContent = portions.banana;
+}
+
+function calculate() {
+    if (Object.keys(selected).length === 0) {
+        alert('Pehle kuch food select karo!');
+        return;
+    }
+
+    let totalCal=0, totalProtein=0, totalCarbs=0, totalFat=0;
+    let foodsList = [];
+
+    Object.keys(selected).forEach(food => {
+        const d = foodData[food];
+        let cal=0, pro=0, carb=0, fat=0;
+
+        if (food === 'roti') {
+            cal  = d.calories * portions.roti;
+            pro  = d.protein  * portions.roti;
+            carb = d.carbs    * portions.roti;
+            fat  = d.fat      * portions.roti;
+            foodsList.push(`${portions.roti} Roti`);
+        } else if (food === 'egg') {
+            cal  = d.calories * portions.egg;
+            pro  = d.protein  * portions.egg;
+            carb = d.carbs    * portions.egg;
+            fat  = d.fat      * portions.egg;
+            foodsList.push(`${portions.egg} Egg`);
+        } else if (food === 'apple') {
+            cal  = d.calories * portions.apple;
+            pro  = d.protein  * portions.apple;
+            carb = d.carbs    * portions.apple;
+            fat  = d.fat      * portions.apple;
+            foodsList.push(`${portions.apple} Apple`);
+        } else if (food === 'banana') {
+            cal  = d.calories * portions.banana;
+            pro  = d.protein  * portions.banana;
+            carb = d.carbs    * portions.banana;
+            fat  = d.fat      * portions.banana;
+            foodsList.push(`${portions.banana} Banana`);
+        } else {
+            const g = portions[food];
+            if (g === 0) { 
+                alert(food + ' ki portion select karo!'); 
+                return; 
+            }
+            cal  = d.calories * g;
+            pro  = d.protein  * g;
+            carb = d.carbs    * g;
+            fat  = d.fat      * g;
+            foodsList.push(`${food} (${g}g)`);
+        }
+
+        totalCal     += cal;
+        totalProtein += pro;
+        totalCarbs   += carb;
+        totalFat     += fat;
+    });
+
+    document.getElementById('totalCal').innerHTML = 
+        `🔥 ${Math.round(totalCal)} kcal`;
+    document.getElementById('totalProtein').innerHTML = 
+        `${totalProtein.toFixed(1)}g`;
+    document.getElementById('totalCarbs').innerHTML = 
+        `${totalCarbs.toFixed(1)}g`;
+    document.getElementById('totalFat').innerHTML = 
+        `${totalFat.toFixed(1)}g`;
+    document.getElementById('foodsList').innerHTML = 
+        '🍽️ ' + foodsList.join(' + ');
+
+    document.getElementById('result').style.display = 'block';
+    document.getElementById('result').scrollIntoView({behavior:'smooth'});
+}
+
+function resetAll() {
+    selected = {};
+    portions = {chicken:0,rice:0,dal:0,paneer:0,roti:1,egg:1,apple:1,banana:1};
+    document.querySelectorAll('input[type="checkbox"]')
+            .forEach(c => c.checked = false);
+    document.querySelectorAll('.portion-section')
+            .forEach(s => s.classList.remove('show'));
+    document.querySelectorAll('.portion-btn')
+            .forEach(b => b.classList.remove('active'));
+    document.getElementById('roti-count').textContent = '1';
+    document.getElementById('egg-count').textContent = '1';
+    document.getElementById('apple-count').textContent = '1';
+    document.getElementById('banana-count').textContent = '1';
+    document.getElementById('result').style.display = 'none';
+}
+</script>
+
+</body>
+</html>
